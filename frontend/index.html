@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101B2D" />
+    <title>ARS Scan Detector | File and Folder Scanning</title>
+    <meta name="description" content="ARS Scan Detector scans folders on your own computer to find exact duplicate files and similar documents, and moves selected copies to the Recycle Bin after confirmation." />
+    <meta property="og:title" content="ARS Scan Detector" />
+    <meta property="og:description" content="Local, privacy-first file and folder scanning and detection for Windows." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem("smartscan.theme") || "system";
+          var dark = m === "dark" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html { background: #F8FAFC; color: #0F172A; }
+      html[data-theme="dark"] { background: #0B1424; color: #F1F5F9; }
+      #boot { font-family: system-ui, "Segoe UI", sans-serif; padding: 24px; }
+      #boot pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" role="status">Loading ARS Scan Detector...</div></div>
+    <script>
+      // If the application code never starts (module load error, network failure), say so instead of showing a blank page.
+      // React replaces #boot as soon as it mounts, after which these handlers do nothing.
+      (function () {
+        function fail(msg) {
+          var b = document.getElementById("boot"); if (!b || b.dataset.failed) return; b.dataset.failed = "1";
+          b.setAttribute("role", "alert");
+          b.innerHTML = '<h1 style="font-size:18px">ARS Scan Detector could not start</h1><p>The page loaded but the application code did not run. Make sure the backend is running, reload, and open the browser console (F12) for details.</p><pre></pre>';
+          b.querySelector("pre").textContent = msg || "";
+        }
+        addEventListener("error", function (e) { fail(e && e.message ? e.message : "A script failed to load: " + ((e && e.target && (e.target.src || e.target.href)) || "unknown")); }, true);
+        addEventListener("unhandledrejection", function (e) { fail(String((e && e.reason && e.reason.message) || e.reason || "Unhandled error")); });
+        setTimeout(function () { fail("The application did not start within 8 seconds."); }, 8000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

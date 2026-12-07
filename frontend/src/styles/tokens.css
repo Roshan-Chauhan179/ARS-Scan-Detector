@@ -1,0 +1,103 @@
+/* ARS Scan Detector design tokens. Components must use these variables only, never raw hex. */
+:root {
+  color-scheme: light;
+  --font-sans: "Inter", "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --border: #E2E8F0;
+  --border-strong: #64748B;
+
+  --primary: #2563EB;          /* buttons, links */
+  --primary-hover: #1D4ED8;
+  --primary-fg: #FFFFFF;
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --brand: #38BDF8;            /* chart series, active-nav marker. Never body text on light. */
+  --focus-ring: #2563EB;
+
+  --success: #15803D;  --success-bg: #DCFCE7;
+  --warning: #B45309;  --warning-bg: #FEF3C7;
+  --danger:  #B91C1C;  --danger-bg:  #FEE2E2;
+
+  --sidebar-bg: #101B2D;
+  --sidebar-text: #CBD5E1;
+  --sidebar-active-bg: #1E293B;
+  --sidebar-active-text: #FFFFFF;
+
+  --radius: 6px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 2px 8px rgb(15 23 42 / 0.08);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --transition: 150ms ease;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B1424;
+  --surface: #101B2D;
+  --surface-muted: #1E293B;
+  --text: #F1F5F9;
+  --text-muted: #A3B2C7;
+  --border: #334155;
+  --border-strong: #64748B;
+
+  --primary: #60A5FA;
+  --primary-hover: #93C5FD;
+  --primary-fg: #0B1424;
+  --focus-ring: #38BDF8;
+
+  --success: #4ADE80;  --success-bg: #14532D;
+  --warning: #FBBF24;  --warning-bg: #451A03;
+  --danger:  #F87171;  --danger-bg:  #450A0A;
+
+  --sidebar-bg: #0B1424;
+  --sidebar-active-bg: #1E293B;
+  --shadow-sm: none; --shadow-md: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) { :root { --transition: 0ms; } }
+
+/* Tailwind v4 mapping. Names follow shadcn/ui's semantic tokens so its components work unchanged. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@theme inline {
+  --color-background: var(--bg); --color-foreground: var(--text);
+  --color-card: var(--surface); --color-card-foreground: var(--text);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--surface-muted); --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-muted); --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-muted); --color-accent-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --color-border: var(--border); --color-input: var(--border-strong); --color-ring: var(--focus-ring);
+  --color-brand: var(--brand);
+  --color-success: var(--success); --color-warning: var(--warning); --color-danger: var(--danger);
+  --radius-sm: calc(var(--radius) - 2px); --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px); --radius-xl: calc(var(--radius) + 6px);
+}
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* overflow-x: clip (not hidden) keeps position: sticky working while guaranteeing the page never scrolls sideways.
+   Wide content (tables, long paths) scrolls inside its own container instead. */
+body { min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow-x: clip; overflow-wrap: anywhere; }
+img, svg, video, canvas { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ---- Responsive helpers ---- */
+/* Phones and tablets: inputs at 16px stop iOS Safari from zooming the page on focus; 44px minimum touch targets (WCAG 2.5.5 / Apple HIG). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; min-height: 44px; }
+  button, [role="button"], a.touch-target { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+}
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+}
+/* Notches and home indicators on iPhone/iPad and Android gesture bars. */
+.safe-top { padding-top: env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.safe-x { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
