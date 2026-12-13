@@ -41,8 +41,11 @@ def test_unreadable_selection_gives_permission_error(env, tmp_path, monkeypatch)
 
 
 def test_sibling_folders_endpoint(env, tmp_path):
-    for n in ("Project-A", "Backup-2026", "Personal-Data"): (tmp_path / n).mkdir()
-    r = env.c.get("/api/local/siblings", params={"path": str(tmp_path / "Project-A")})
+    # Use a dedicated parent.  Some runners add their own helper directories
+    # beneath tmp_path, and those are legitimate siblings the API must list.
+    root = tmp_path / "siblings"; root.mkdir()
+    for n in ("Project-A", "Backup-2026", "Personal-Data"): (root / n).mkdir()
+    r = env.c.get("/api/local/siblings", params={"path": str(root / "Project-A")})
     assert r.status_code == 200
     assert [s["name"] for s in r.json()["siblings"]] == ["Backup-2026", "Personal-Data"]
     assert env.c.get("/api/local/siblings", params={"path": "relative"}).status_code == 400
@@ -76,3 +79,4 @@ def test_duplicate_groups_expose_everything_the_ui_shows(env, scanned):
     assert g["duplicate_count"] == 2 and len(g["sha256_hash"]) == 64
     for f in g["files"]:
         assert f["file_path"] and f["filename"] and f["file_size"] == 4 and f["sha256_hash"] == g["sha256_hash"]
+
