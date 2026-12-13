@@ -205,7 +205,8 @@ def test_sibling_folders_listing(tmp_path):
     assert all(s["readable"] for s in r["siblings"])  # the selected folder itself and plain files are not listed
 
 def test_sibling_listing_refuses_a_top_level_folder(tmp_path):
-    top = next(p for p in ("/tmp", "/home", "/var") if os.path.isdir(p) and os.path.dirname(os.path.realpath(p)) == "/")
+    candidates = ("/tmp", "/home", "/var") if os.name != "nt" else (os.path.splitdrive(str(tmp_path))[0] + os.sep,)
+    top = next(p for p in candidates if os.path.isdir(p) and os.path.dirname(os.path.realpath(p)) == os.path.realpath(os.path.join(p, os.pardir)))
     with pytest.raises(PathRejected):
         sibling_folders(top)  # its parent is the drive root
 
@@ -285,3 +286,4 @@ def test_individually_selected_files_can_be_deleted_only_within_selection(tmp_pa
     svc = DeletionService([a, b], r.groups, trash=moved.append)      # file roots: scope is exactly those files
     assert [o.ok for o in svc.confirm([b], True)] == [True] and moved == [b]
     with pytest.raises(DeletionError, match="Not part of a scanned"): svc.confirm([c], True)
+
