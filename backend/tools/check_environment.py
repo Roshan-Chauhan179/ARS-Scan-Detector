@@ -90,7 +90,10 @@ def check_database() -> list[str]:
     out.append(f"database file: {p}  (relative URLs depend on the folder you run from: use the backend folder for both alembic and uvicorn)")
     if not p.exists():
         return out + ["  -> file does not exist yet. Run: python -m alembic upgrade head"]
-    con = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True)
+    # ``file:C:/...`` is interpreted differently by SQLite on Windows and can
+    # fail to open an existing absolute path.  Path.as_uri() produces the
+    # portable ``file:///C:/...`` form (and correctly escapes spaces).
+    con = sqlite3.connect(f"{p.resolve().as_uri()}?mode=ro", uri=True)
     try:
         tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         want = {"scans", "files", "duplicate_groups", "duplicate_group_files", "scan_roots", "scan_extension_stats", "similarity_runs", "cleanup_items"}
@@ -158,3 +161,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
